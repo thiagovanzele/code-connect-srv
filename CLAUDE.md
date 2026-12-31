@@ -11,6 +11,8 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Git
 
+**Trabalhe sempre na `main`.** Não crie branches nem pull requests; os commits vão direto para a `main`.
+
 Siga o [Conventional Commits](https://www.conventionalcommits.org/pt-br/v1.0.0/): `tipo(escopo opcional): descrição`, com a descrição em português, como já está no histórico (`chore: cria projeto Spring Boot inicial`).
 
 | Tipo | Uso |
