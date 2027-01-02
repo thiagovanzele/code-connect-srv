@@ -43,10 +43,12 @@ Use o Maven Wrapper (no PowerShell, `.\mvnw.cmd`; no Git Bash, `./mvnw`).
 
 A aplicação só sobe com um `.env` na raiz (copie de `.env.example` e preencha): o Spring e o Compose leem o mesmo arquivo. Rode os comandos a partir da raiz, porque o `.env` é lido do diretório de execução.
 
+O `docker-compose.yml` fica na pasta acima (`../`), fora deste repositório, e sobe PostgreSQL, API (perfil prod) e frontend. Rode a partir dela:
+
 ```bash
-docker compose up --build   # API (perfil prod) e PostgreSQL
-docker compose down         # para os containers; os dados ficam no volume
-docker compose down -v      # apaga também os dados
+docker compose --env-file backend/.env up --build   # sobe tudo
+docker compose --env-file backend/.env down         # para os containers; os dados ficam no volume
+docker compose --env-file backend/.env down -v      # apaga também os dados
 ```
 
 Não há linter configurado.
