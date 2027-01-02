@@ -60,3 +60,6 @@ desktop.ini
 *.swp
 *.tmp
 *~
+
+### Documentos locais ###
+/local-docs/
