@@ -41,22 +41,42 @@ Use o Maven Wrapper (no PowerShell, `.\mvnw.cmd`; no Git Bash, `./mvnw`).
 ./mvnw clean package -Dmaven.test.skip=true  # gera o jar sem testes
 ```
 
+A aplicação só sobe com um `.env` na raiz (copie de `.env.example` e preencha): o Spring e o Compose leem o mesmo arquivo. Rode os comandos a partir da raiz, porque o `.env` é lido do diretório de execução.
+
+```bash
+docker compose up --build   # API (perfil prod) e PostgreSQL
+docker compose down         # para os containers; os dados ficam no volume
+docker compose down -v      # apaga também os dados
+```
+
 Não há linter configurado.
 
 ## Arquitetura
 
 API do CodeConnect em Java 21, Spring Boot 4.2.1 (Web MVC e Spring Data JPA) e Lombok. O frontend fica em um diretório irmão (`../frontend`), fora deste repositório.
 
-O pacote base é `br.com.code_connect` (com underscore, porque `code-connect` não é um nome de pacote válido em Java). O projeto ainda está no esqueleto inicial: só existe a classe `CodeConnectApplication`. Novas classes devem ficar abaixo do pacote base, separadas por camada:
+O pacote base é `br.com.code_connect` (com underscore, porque `code-connect` não é um nome de pacote válido em Java). As classes devem ficar abaixo do pacote base, separadas por camada:
 
 - `controller`: endpoints REST. A "view" do MVC é o JSON da resposta.
 - `service`: regras de negócio. O controller não acessa o repository diretamente.
 - `repository`: interfaces Spring Data JPA.
 - `model`: entidades JPA.
+- `dto`: records de entrada e saída. Entidades nunca vão no JSON.
+- `exception`: exceções de negócio e o `ApiExceptionHandler`, que responde os erros com `ProblemDetail`.
+- `config`: segurança, JWT e inicialização.
+
+A API é stateless, autenticada por JWT em `Authorization: Bearer`. Só o cadastro e o login (`/api/auth/*`) são públicos. As roles são `USUARIO` e `ADMIN`.
+
+O código é escrito em inglês; as mensagens ao usuário, em português.
 
 ## Banco de dados
 
-Os drivers de H2 e PostgreSQL estão no `pom.xml`, mas nenhum datasource está configurado em `application.properties`, então a aplicação sobe com o H2 em memória. Credenciais devem vir de variáveis de ambiente (`${DB_PASSWORD}`), nunca escritas no arquivo versionado.
+| Perfil | Banco | `ddl-auto` |
+| --- | --- | --- |
+| `dev` (padrão) | H2 em memória, com console em `/h2-console` | `create-drop` |
+| `prod` | PostgreSQL | `update` |
+
+O perfil é trocado pela variável de ambiente `SPRING_PROFILES_ACTIVE` (no `.env` ela não funciona ao rodar pelo Maven). Credenciais e segredos ficam só no `.env`, nunca em arquivo versionado. Uma chave nova no `.env` também entra no `.env.example`.
 
 ## Spring Boot 4
 
