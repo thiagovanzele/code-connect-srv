@@ -37,7 +37,7 @@ Use o Maven Wrapper (no PowerShell, `.\mvnw.cmd`; no Git Bash, `./mvnw`).
 
 ```bash
 ./mvnw compile                               # compila
-./mvnw spring-boot:run                       # roda a aplicação (porta 8080)
+./mvnw spring-boot:run                       # roda a aplicação (porta 8080; o banco precisa estar no ar)
 ./mvnw clean package -Dmaven.test.skip=true  # gera o jar sem testes
 ```
 
@@ -47,6 +47,7 @@ O `docker-compose.yml` fica na pasta acima (`../`), fora deste repositório, e s
 
 ```bash
 docker compose --env-file backend/.env up --build   # sobe tudo
+docker compose --env-file backend/.env up -d postgres   # sobe só o banco, para o perfil dev
 docker compose --env-file backend/.env down         # para os containers; os dados ficam no volume
 docker compose --env-file backend/.env down -v      # apaga também os dados
 ```
@@ -67,7 +68,7 @@ O pacote base é `br.com.code_connect` (com underscore, porque `code-connect` n�
 - `exception`: exceções de negócio e o `ApiExceptionHandler`, que responde os erros com `ProblemDetail`.
 - `config`: segurança, JWT e inicialização.
 
-A API é stateless, autenticada por JWT em `Authorization: Bearer`. Só o cadastro e o login (`/api/auth/*`) são públicos. As roles são `USUARIO` e `ADMIN`.
+A API é stateless, autenticada por JWT em `Authorization: Bearer`. São públicos o cadastro e o login (`/api/auth/*`), a leitura de posts, comentários e tags (`GET /api/posts`, `/api/posts/{id}`, `/api/posts/{id}/comments` e `/api/tags`) e o compartilhamento (`POST /api/posts/{id}/shares`). As roles são `USUARIO` e `ADMIN`.
 
 O código é escrito em inglês; as mensagens ao usuário, em português.
 
@@ -75,10 +76,14 @@ O código é escrito em inglês; as mensagens ao usuário, em português.
 
 | Perfil | Banco | `ddl-auto` |
 | --- | --- | --- |
-| `dev` (padrão) | H2 em memória, com console em `/h2-console` | `create-drop` |
+| `dev` (padrão) | PostgreSQL do Compose (`127.0.0.1:${PORTA_POSTGRES_DOCKER}`) | `update` |
 | `prod` | PostgreSQL | `update` |
 
 O perfil é trocado pela variável de ambiente `SPRING_PROFILES_ACTIVE` (no `.env` ela não funciona ao rodar pelo Maven). Credenciais e segredos ficam só no `.env`, nunca em arquivo versionado. Uma chave nova no `.env` também entra no `.env.example`.
+
+A busca de posts usa o full text search do PostgreSQL. O `schema.sql`, que roda depois do Hibernate e precisa ser idempotente, cria a coluna `posts.search_vector`, não mapeada na entidade.
+
+O seed (`SeedInitializer`) grava dados de exemplo quando não há nenhum post. É sempre ligado no `dev`; no `prod`, só com `SEED_ATIVO=true`.
 
 ## Spring Boot 4
 

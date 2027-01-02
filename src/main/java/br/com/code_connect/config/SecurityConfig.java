@@ -5,8 +5,6 @@ import java.util.List;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.context.annotation.Profile;
-import org.springframework.core.annotation.Order;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
 import org.springframework.security.authentication.AuthenticationManager;
@@ -15,7 +13,6 @@ import org.springframework.security.config.annotation.authentication.configurati
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
-import org.springframework.security.config.annotation.web.configurers.HeadersConfigurer;
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -33,19 +30,6 @@ import jakarta.servlet.DispatcherType;
 public class SecurityConfig {
 
 	@Bean
-	@Order(1)
-	@Profile("dev")
-	public SecurityFilterChain h2ConsoleFilterChain(HttpSecurity http) {
-		return http
-				.securityMatcher("/h2-console/**")
-				.authorizeHttpRequests(requests -> requests.anyRequest().permitAll())
-				.csrf(AbstractHttpConfigurer::disable)
-				.headers(headers -> headers.frameOptions(HeadersConfigurer.FrameOptionsConfig::sameOrigin))
-				.build();
-	}
-
-	@Bean
-	@Order(2)
 	public SecurityFilterChain apiFilterChain(HttpSecurity http) {
 		return http
 				.csrf(AbstractHttpConfigurer::disable)
@@ -56,6 +40,9 @@ public class SecurityConfig {
 				.authorizeHttpRequests(requests -> requests
 						.dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
 						.requestMatchers(HttpMethod.POST, "/api/auth/signup", "/api/auth/login").permitAll()
+						.requestMatchers(HttpMethod.GET, "/api/posts", "/api/posts/*", "/api/posts/*/comments", "/api/tags")
+						.permitAll()
+						.requestMatchers(HttpMethod.POST, "/api/posts/*/shares").permitAll()
 						.anyRequest().authenticated())
 				.oauth2ResourceServer(server -> server
 						.jwt(jwt -> jwt.jwtAuthenticationConverter(jwtAuthenticationConverter())))

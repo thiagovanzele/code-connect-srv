@@ -42,11 +42,21 @@ public class User implements UserDetails {
 	@Column(nullable = false)
 	private Role role;
 
-	public User(String name, String email, String password, Role role) {
+	// Não se chama username porque getUsername() devolve o email, usado no login.
+	// Anulável porque o ddl-auto=update não cria coluna not null em tabela com linhas.
+	@Column(name = "username", length = 60, unique = true)
+	private String handle;
+
+	public User(String name, String email, String password, Role role, String handle) {
 		this.name = name;
 		this.email = email;
 		this.password = password;
 		this.role = role;
+		this.handle = handle;
+	}
+
+	public void assignHandle(String handle) {
+		this.handle = handle;
 	}
 
 	@Override
